@@ -1,0 +1,209 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .header { background: #1a1a2e; color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: var(--border-radius-lg); margin-bottom: 16px; }
+  .logo { font-size: 18px; font-weight: 500; }
+  .logo span { color: #f5a623; }
+  .budget-badge { background: #f5a623; color: #1a1a2e; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+  .student-info { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+  .filter-btn.active { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .badge { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 10px; }
+  .badge.pct { background: #fde8d0; color: #c45200; }
+  .badge.price { background: #d0f0e0; color: #1a6b3c; }
+  .badge.x2 { background: #e8d5f7; color: #6b1fa8; }
+  .cover { width: 100%; height: 110px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .book-title { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--color-text-primary); }
+  .book-cat { font-size: 11px; color: var(--color-text-secondary); }
+  .prices { display: flex; align-items: baseline; gap: 6px; }
+  .price-orig { font-size: 12px; color: var(--color-text-secondary); text-decoration: line-through; }
+  .price-final { font-size: 16px; font-weight: 500; color: #1a6b3c; }
+  .question { font-size: 11px; background: #fff8e6; border: 0.5px solid #f5a623; border-radius: 6px; padding: 6px 8px; color: #7a4e00; line-height: 1.4; }
+  .add-btn { width: 100%; padding: 7px; border-radius: 8px; border: none; background: #1a1a2e; color: #fff; font-size: 12px; cursor: pointer; margin-top: auto; }
+  .add-btn:hover { background: #2d2d50; }
+  .add-btn.added { background: #1a6b3c; }
+  .cart-panel { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-top: 16px; }
+  .cart-title { font-size: 15px; font-weight: 500; margin-bottom: 12px; color: var(--color-text-primary); }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .cart-item:last-child { border-bottom: none; }
+  .remove-btn { background: none; border: none; color: var(--color-text-secondary); cursor: pointer; font-size: 16px; padding: 0 4px; }
+  .cart-total { display: flex; justify-content: space-between; font-weight: 500; padding-top: 10px; font-size: 15px; }
+  .cart-total .ok { color: #1a6b3c; }
+  .cart-total .over { color: #c0392b; }
+  .empty-cart { color: var(--color-text-secondary); font-size: 13px; text-align: center; padding: 12px 0; }
+  .budget-bar { height: 8px; border-radius: 4px; background: var(--color-border-tertiary); margin: 10px 0; overflow: hidden; }
+  .budget-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+  .challenge-box { background: #fff8e6; border: 0.5px solid #f5a623; border-radius: var(--border-radius-lg); padding: 12px 14px; margin-top: 12px; font-size: 13px; color: #7a4e00; }
+  .challenge-title { font-weight: 500; margin-bottom: 4px; }
+  .code-pill { display: inline-block; background: #f5a623; color: #1a1a2e; font-weight: 700; font-size: 15px; padding: 2px 12px; border-radius: 12px; letter-spacing: 1px; }
+</style>
+
+<div style="padding: 1rem 0;">
+
+<div class="header">
+  <div>
+    <div class="logo">📚 Buch<span>Markt</span></div>
+    <div class="student-info">Dein Code: <span class="code-pill" id="student-code">—</span></div>
+  </div>
+  <div style="text-align:right;">
+    <div class="budget-badge" id="budget-display">Budget: —</div>
+    <div style="font-size:11px; color:rgba(255,255,255,0.6); margin-top:3px;" id="spent-display"></div>
+  </div>
+</div>
+
+<div class="filters" id="filters">
+  <span style="font-size:13px; color:var(--color-text-secondary);">Filtern:</span>
+  <button class="filter-btn active" data-cat="alle">Alle</button>
+  <button class="filter-btn" data-cat="abenteuer">Abenteuer</button>
+  <button class="filter-btn" data-cat="wissenschaft">Wissenschaft</button>
+  <button class="filter-btn" data-cat="fantasy">Fantasy</button>
+  <button class="filter-btn" data-cat="geschichte">Geschichte</button>
+</div>
+
+<div class="grid" id="book-grid"></div>
+
+<div class="cart-panel">
+  <div class="cart-title">🛒 Mein Warenkorb</div>
+  <div id="cart-items"><div class="empty-cart">Dein Warenkorb ist leer</div></div>
+  <div class="budget-bar"><div class="budget-fill" id="budget-fill" style="width:0%;background:#1a6b3c;"></div></div>
+  <div class="cart-total"><span>Gesamt ausgegeben:</span> <span id="cart-total" class="ok">0,00 €</span></div>
+  <div class="challenge-box">
+    <div class="challenge-title">🎯 Deine Aufgabe</div>
+    <div id="challenge-text">Gib so viel wie möglich aus, ohne dein Budget zu überschreiten!</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// 20 different budgets shuffled
+const budgets = [10.50,11.00,12.50,13.50,14.00,15.00,16.00,17.50,18.00,19.50,20.00,21.50,22.50,23.00,24.50,25.00,26.00,27.50,28.00,29.50];
+
+const books = [
+  { id:1, title:"Die Schatzinsel", cat:"abenteuer", cover:"🏴‍☠️", color:"#fde8d0", orig:12.00, type:"pct", disc:25, question:"Wie viel sparst du mit 25% Rabatt?" },
+  { id:2, title:"Der kleine Prinz", cat:"fantasy", cover:"🌹", color:"#fde8f0", orig:9.95, type:"pct", disc:10, question:"Original: 9,95 €. Was zahlst du mit 10% Rabatt?" },
+  { id:3, title:"Sapiens", cat:"geschichte", cover:"🧠", color:"#e0f0ff", orig:18.50, type:"price", disc:3.00, question:"Welcher Prozentsatz ist 3 € Rabatt von 18,50 €?" },
+  { id:4, title:"Harry Potter 1", cat:"fantasy", cover:"🧙", color:"#ede0ff", orig:14.95, type:"pct", disc:15, question:"Was ist der Endpreis mit 15% Rabatt?" },
+  { id:5, title:"Kosmos – Sagan", cat:"wissenschaft", cover:"🔭", color:"#e0f4ff", orig:16.00, type:"pct", disc:20, question:"20% von 16 € ist der Rabatt. Wie viel ist das?" },
+  { id:6, title:"Don Quijote (Adapt.)", cat:"geschichte", cover:"⚔️", color:"#fff0d0", orig:11.50, type:"price", disc:2.50, question:"Rabatt: 2,50 €. Welcher Prozentsatz ist das?" },
+  { id:7, title:"20.000 Meilen", cat:"abenteuer", cover:"🐋", color:"#d0f0ff", orig:10.95, type:"pct", disc:30, question:"Was zahlst du bei 30% Rabatt?" },
+  { id:8, title:"Herr der Ringe", cat:"fantasy", cover:"💍", color:"#ede0ff", orig:22.00, type:"pct", disc:40, question:"40% Rabatt auf 22 €: Was ist der Endpreis?" },
+  { id:9, title:"100 Jahre Einsamkeit", cat:"geschichte", cover:"🦋", color:"#fff0d8", orig:15.50, type:"price", disc:4.00, question:"Rabatt: 4 €. Welcher Prozentsatz wird gewährt?" },
+  { id:10, title:"Mikrobenjäger", cat:"wissenschaft", cover:"🔬", color:"#d8ffe8", orig:8.50, type:"pct", disc:5, question:"5% von 8,50 €: Wie viel sparst du?" },
+  { id:11, title:"Ronja Räubertochter", cat:"abenteuer", cover:"🌲", color:"#fff0e0", orig:10.00, type:"pct", disc:50, question:"50% Rabatt! Was zahlst du genau?" },
+];
+
+function calcFinal(book) {
+  if (book.type === "pct") return +(book.orig * (1 - book.disc/100)).toFixed(2);
+  if (book.type === "price") return +(book.orig - book.disc).toFixed(2);
+  return book.orig;
+}
+
+function badgeHTML(book) {
+  if (book.type === "pct") return `<span class="badge pct">-${book.disc}%</span>`;
+  if (book.type === "price") return `<span class="badge price">-${book.disc.toFixed(2)} €</span>`;
+  if (book.type === "x2") return `<span class="badge x2">2x1</span>`;
+  return "";
+}
+
+let cart = [], totalBudget = 0, activeFilter = "alle", studentCode = "";
+
+// Generate a random code like "A3" or "B7" — no names
+function generateCode() {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I/O to avoid confusion
+  const letter = letters[Math.floor(Math.random() * letters.length)];
+  const num = Math.floor(Math.random() * 9) + 1;
+  return letter + num;
+}
+
+function getSpent() { return cart.reduce((s, b) => s + calcFinal(b), 0); }
+
+function renderBudgetBar() {
+  const spent = getSpent();
+  const pct = Math.min(100, (spent / totalBudget) * 100);
+  const fill = document.getElementById("budget-fill");
+  fill.style.width = pct.toFixed(1) + "%";
+  fill.style.background = pct > 95 ? "#c0392b" : pct > 75 ? "#f5a623" : "#1a6b3c";
+  const remaining = totalBudget - spent;
+  document.getElementById("spent-display").textContent = `Ausgegeben: ${spent.toFixed(2)} € | Verfügbar: ${remaining.toFixed(2)} €`;
+  const totalEl = document.getElementById("cart-total");
+  totalEl.textContent = spent.toFixed(2).replace(".", ",") + " €";
+  totalEl.className = spent > totalBudget ? "over" : "ok";
+}
+
+function renderCart() {
+  const container = document.getElementById("cart-items");
+  if (cart.length === 0) { container.innerHTML = '<div class="empty-cart">Dein Warenkorb ist leer</div>'; renderBudgetBar(); return; }
+  container.innerHTML = cart.map(b => `
+    <div class="cart-item">
+      <span>${b.cover} ${b.title}</span>
+      <span style="display:flex;align-items:center;gap:8px;">
+        <strong>${calcFinal(b).toFixed(2).replace(".",",")} €</strong>
+        <button class="remove-btn" onclick="removeFromCart(${b.id})">×</button>
+      </span>
+    </div>`).join("");
+  renderBudgetBar();
+}
+
+window.removeFromCart = function(id) {
+  cart = cart.filter(b => b.id !== id);
+  renderCart();
+  const btn = document.getElementById("btn-" + id);
+  if (btn) { btn.textContent = "In den Warenkorb"; btn.classList.remove("added"); }
+};
+
+window.addToCart = function(id) {
+  const book = books.find(b => b.id === id);
+  if (!book) return;
+  if (cart.find(b => b.id === id)) { removeFromCart(id); return; }
+  cart.push(book);
+  renderCart();
+  const btn = document.getElementById("btn-" + id);
+  if (btn) { btn.textContent = "✓ Im Warenkorb"; btn.classList.add("added"); }
+};
+
+function renderGrid() {
+  const grid = document.getElementById("book-grid");
+  const filtered = activeFilter === "alle" ? books : books.filter(b => b.cat === activeFilter);
+  grid.innerHTML = filtered.map(book => {
+    const final = calcFinal(book);
+    const inCart = !!cart.find(b => b.id === book.id);
+    return `<div class="card">
+      ${badgeHTML(book)}
+      <div class="cover" style="background:${book.color}">${book.cover}</div>
+      <div class="book-title">${book.title}</div>
+      <div class="book-cat">${book.cat.charAt(0).toUpperCase()+book.cat.slice(1)}</div>
+      <div class="prices">
+        <span class="price-orig">${book.orig.toFixed(2).replace(".",",")} €</span>
+        <!-- <span class="price-final">${final.toFixed(2).replace(".",",")} €</span> -->
+      
+      </div>
+      <div class="question">❓ ${book.question}</div>
+      <button class="add-btn ${inCart?'added':''}" id="btn-${book.id}" onclick="addToCart(${book.id})">${inCart?'✓ Im Warenkorb':'In den Warenkorb'}</button>
+    </div>`;
+  }).join("");
+}
+
+function init() {
+  studentCode = generateCode();
+  const idx = Math.floor(Math.random() * budgets.length);
+  totalBudget = budgets[idx];
+  document.getElementById("student-code").textContent = studentCode;
+  document.getElementById("budget-display").textContent = `Budget: ${totalBudget.toFixed(2).replace(".",",")} €`;
+  document.getElementById("challenge-text").textContent = `Code ${studentCode} — du hast ${totalBudget.toFixed(2).replace(".",",")} €. Trage deinen Code und dein Budget ins Arbeitsblatt ein. Wähle Bücher und gib so viel wie möglich aus – ohne dein Budget zu überschreiten!`;
+  renderGrid();
+  renderCart();
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  if (!e.target.dataset.cat) return;
+  activeFilter = e.target.dataset.cat;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeFilter));
+  renderGrid();
+});
+
+init();
+</script>
